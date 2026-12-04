@@ -1,0 +1,5 @@
+control_code,tolerance_vert,tolerance_orange,unit
+EJS,50,3000,L
+EJE,50,3000,L
+JIPS_VOL_MATIN,500,5000,L
+JIPS_TP_MATIN,1,2,C

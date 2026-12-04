@@ -14,6 +14,26 @@ clean-targets:
 
 vars:
   atg_timezone: "Indian/Antananarivo"
+  night_drop_thresholds:
+    # DGP
+    - {depot_code: DGP, product: FO,   minimum_drop_m3: 5}
+    - {depot_code: DGP, product: GO,   minimum_drop_m3: 5}
+    - {depot_code: DGP, product: PL,   minimum_drop_m3: 5}
+    - {depot_code: DGP, product: SP95, minimum_drop_m3: 5}
+    # NSB (PL a un très petit stock : seuil réduit)
+    - {depot_code: NSB, product: GO,   minimum_drop_m3: 5}
+    - {depot_code: NSB, product: JF,   minimum_drop_m3: 5}
+    - {depot_code: NSB, product: PL,   minimum_drop_m3: 1}
+    - {depot_code: NSB, product: SP95, minimum_drop_m3: 5}
+    # TUL
+    - {depot_code: TUL, product: GO,   minimum_drop_m3: 5}
+    - {depot_code: TUL, product: JF,   minimum_drop_m3: 5}
+    - {depot_code: TUL, product: PL,   minimum_drop_m3: 5}
+    - {depot_code: TUL, product: SP95, minimum_drop_m3: 5}
+    # VHR
+    - {depot_code: VHR, product: GO,   minimum_drop_m3: 5}
+    - {depot_code: VHR, product: PL,   minimum_drop_m3: 5}
+    - {depot_code: VHR, product: SP95, minimum_drop_m3: 5}
 
 models:
   dbt_atg:
@@ -28,3 +48,20 @@ models:
       production:
         +schema: prod
         +materialized: table
+seeds:
+  dbt_atg:
+    ref_drop_thresholds:
+      +column_types:
+        depot_code: varchar(10)
+        product: varchar(30)
+        minimum_drop_m3: numeric(10,2)
+        minimum_drop_l: numeric(12,0)
+        minimum_drop_level_mm: numeric(8,1)
+        tolerance_vert_l: numeric(10,0)
+        tolerance_orange_l: numeric(10,0)
+    ref_tolerances_controles:
+      +column_types:
+        control_code: varchar(30)
+        tolerance_vert: numeric(12,2)
+        tolerance_orange: numeric(12,2)
+        unit: varchar(5)

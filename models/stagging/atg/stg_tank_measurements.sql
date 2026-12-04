@@ -1,3 +1,22 @@
+with ref_tank_products as (
+    -- On déduplique la table de référence pour garantir 1 seule ligne par dépôt/réservoir
+    select distinct on (lower(trim(depot_code)), lower(trim(tank_id_raw)))
+        depot_code,
+        tank_id_raw,
+        raw_product,
+        standard_product
+    from {{ ref('ref_tank_products_simple') }}
+    where depot_code is not null
+        and trim(depot_code) <> ''
+        and tank_id_raw is not null
+        and trim(tank_id_raw) <> ''
+    order by
+        lower(trim(depot_code)),
+        lower(trim(tank_id_raw)),
+        nullif(trim(standard_product), '') desc nulls last,
+        nullif(trim(raw_product), '') desc nulls last
+)
+
 select
     s.id,
     s.source_file,
@@ -5,7 +24,12 @@ select
     s.tank_scope,
     s.tank_id,
     s.product as source_product,
-    p.raw_product as product,
+    -- Produit normalisé globalement via la référence (standard_product en priorité)
+    coalesce(
+        nullif(trim(p.standard_product), ''),
+        nullif(trim(p.raw_product), ''),
+        nullif(trim(s.product), '')
+    ) as product,
     s.level_m as source_level_m,
     case
         when s.level_m is not null then s.level_m
@@ -49,6 +73,6 @@ select
         )
     ) as product_recovered_from_reference
 from {{ source('atg', 'tank_measurements') }} as s
-left join {{ ref('ref_tank_products_simple') }} as p
+left join ref_tank_products as p
     on lower(trim(s.depot_code)) = lower(trim(p.depot_code))
     and lower(trim(s.tank_id_raw)) = lower(trim(p.tank_id_raw))

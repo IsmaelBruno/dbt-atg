@@ -1,6 +1,49 @@
 version: 2
 
 models:
+  - name: int_tank_stock_variations
+    description: >
+      Variations du volume net entre mesures successives du canal principal, pour
+      les bacs et produits référencés. La période nocturne est fixée de 22 h à 5 h
+      dans le fuseau configuré; seules les mesures d'une même nuit sont comparées.
+    columns:
+      - name: physical_tank_id
+        description: Identifiant du bac physique commun aux canaux principal et de secours.
+      - name: product
+        description: Produit normalisé issu du référentiel des bacs et canaux.
+      - name: volume_initial_m3
+        description: Volume standard net de la mesure précédente du canal principal, en m³.
+      - name: volume_final_m3
+        description: Volume standard net de la mesure courante du canal principal, en m³.
+      - name: variation_m3
+        description: Volume courant moins volume précédent, en mètres cubes.
+      - name: variation_percent
+        description: Variation signée en pourcentage du volume précédent.
+      - name: night_date
+        description: Date locale de début de la période nocturne de 22 h à 5 h.
+  - name: int_night_stock_drop_candidates
+    description: >
+      Baisses de stock nocturnes à examiner. Les seuils sont configurés par dépôt
+      et produit au moyen de la variable dbt night_drop_thresholds. En l'absence
+      de seuil, les baisses restent non évaluées et ne sont pas déclarées suspectes.
+      Chaque règle précise depot_code, product et au moins un seuil parmi
+      minimum_drop_m3 et minimum_drop_percent; le dépassement d'un seuil déclenche
+      une alerte à analyser.
+    columns:
+      - name: anomaly_code
+        description: Code technique SUSPICIOUS_NIGHT_DROP si un seuil est dépassé; sinon NIGHT_DROP_THRESHOLD_UNCONFIGURED.
+      - name: severity
+        description: Niveau en français; le dépassement d'un seuil ne constitue pas une preuve de perte ou de fraude.
+      - name: explanation
+        description: Motif de l'alerte et rappel qu'une analyse est nécessaire avant toute conclusion sur une perte.
+      - name: variation_m3
+        description: Variation signée du volume standard net, en mètres cubes.
+      - name: variation_percent
+        description: Variation signée en pourcentage du volume standard net initial.
+      - name: source_nsv_diff
+        description: Valeur de mouvement fournie par la source, conservée pour investigation sans conversion ni soustraction de la variation de stock.
+      - name: reported_flow_status
+        description: Sens du mouvement indiqué par le signe de nsv_diff, ou indication de l'absence de mouvement renseigné.
   - name: int_tank_measurements_audit
     description: >
       Audit model recording missing keys, unmapped tanks, and product/level corrections.

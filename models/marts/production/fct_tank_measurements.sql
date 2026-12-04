@@ -1,30 +1,17 @@
+
 {{ config(alias='tank_measurements') }}
 
 with staging as (
     select *
     from {{ ref('stg_tank_measurements') }}
+    where depot_code is not null
+        and trim(depot_code) <> ''
+        and tank_id_raw is not null
+        and trim(tank_id_raw) <> ''
+        and report_time is not null
+        and has_mapping
 ),
-deduplicated as (
-    select distinct on (
-        depot_code,
-        tank_id_raw,
-        date_trunc(
-            'hour',
-            report_time at time zone '{{ var("atg_timezone") }}'
-        )
-    )
-        *
-    from staging
-    order by
-        depot_code,
-        tank_id_raw,
-        date_trunc(
-            'hour',
-            report_time at time zone '{{ var("atg_timezone") }}'
-        ),
-        report_time desc,
-        id desc
-),
+
 with_differences as (
     select
         *,
@@ -33,12 +20,13 @@ with_differences as (
             - lag(net_standard_volume_m3) over tank_history as volume_diff,
         average_temperature_c
             - lag(average_temperature_c) over tank_history as temp_diff
-    from deduplicated
+    from staging
     window tank_history as (
         partition by depot_code, tank_id_raw
         order by report_time, id
     )
 )
+
 select
     id,
     source_file,
@@ -85,9 +73,3 @@ select
     has_mapping,
     product_recovered_from_reference
 from with_differences
-where depot_code is not null
-    and trim(depot_code) <> ''
-    and tank_id_raw is not null
-    and trim(tank_id_raw) <> ''
-    and report_time is not null
-    and has_mapping

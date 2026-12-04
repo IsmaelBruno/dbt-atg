@@ -1,6 +1,70 @@
 version: 2
 
 models:
+  - name: sup_operational_monitoring
+    description: >
+      Vue centrale pour Power BI regroupant l'état des dépôts et des bacs, les
+      interruptions de collecte et les baisses de stock nocturnes à examiner.
+      event_start et event_end sont exprimés dans le fuseau horaire ATG configuré.
+      La source ne fournit pas d'horodatages distincts de génération, de réception
+      ou de traitement des rapports; report_file_count dénombre les fichiers source
+      distincts observés. anomaly_key conserve les identifiants techniques stables;
+      anomaly_code, record_type, severity et explanation sont destinés à l'affichage en français.
+    columns:
+      - name: record_type
+        description: Type d'enregistrement présenté en français (état du dépôt, état du bac, interruption ou baisse nocturne).
+      - name: depot_code
+        description: Code du dépôt concerné par l'état ou l'événement opérationnel.
+      - name: physical_tank_id
+        description: Identifiant du bac physique pour les enregistrements associés à un bac.
+      - name: product
+        description: Produit normalisé pour les enregistrements de bac et de baisse de stock.
+      - name: event_start
+        description: Heure locale de la mesure ou du début de l'événement; ne correspond pas à l'heure de réception du rapport.
+      - name: event_end
+        description: Heure locale de fin des événements couvrant une période, comme une baisse ou une interruption.
+      - name: night_date
+        description: Date locale de début de la période nocturne fixe de 22 h à 5 h, pour les baisses nocturnes.
+      - name: volume_initial_m3
+        description: Volume standard net initial d'une baisse nocturne à examiner, en m³.
+      - name: volume_final_m3
+        description: Volume standard net final d'une baisse nocturne à examiner, en m³.
+      - name: variation_m3
+        description: Variation signée du stock, en mètres cubes.
+      - name: variation_percent
+        description: Variation signée du stock en pourcentage du volume initial.
+      - name: source_nsv_diff
+        description: Valeur de mouvement fournie par la source, conservée à titre indicatif sans conversion ni ajustement de la variation de stock.
+      - name: reported_flow_status
+        description: Sens du mouvement indiqué par le signe de la valeur source; ne constitue pas un rapprochement des livraisons.
+      - name: anomaly_code
+        description: Libellé français de l'anomalie; une baisse suspecte n'est signalée qu'après dépassement d'un seuil configuré.
+      - name: anomaly_key
+        description: Identifiant technique stable conservé pour la traçabilité et les traitements.
+      - name: severity
+        description: Niveau de gravité ou d'évaluation présenté en français.
+      - name: report_file_count
+        description: Nombre de fichiers source distincts observés; ne représente pas un horodatage ni un nombre confirmé de rapports reçus.
+      - name: last_measurement_at
+        description: Heure de la dernière mesure disponible dans le fuseau horaire ATG configuré.
+      - name: last_measurement_age_minutes
+        description: Ancienneté, en minutes, de la mesure la plus récente provenant d'un canal référencé.
+      - name: max_channel_age_minutes
+        description: Ancienneté, en minutes, de la mesure la plus ancienne parmi les canaux référencés du dépôt.
+  - name: sup_depot_status
+    description: >
+      État des canaux par dépôt, heure de la dernière mesure et dénombrement des
+      mesures et fichiers source distincts observés. La source ATG actuelle ne
+      fournit pas l'heure de réception des rapports.
+    columns:
+      - name: last_measurement_time
+        description: Horodatage de la dernière mesure ATG référencée; ne correspond pas à l'heure de réception d'un rapport.
+      - name: measurement_count
+        description: Nombre de mesures source référencées observées pour le dépôt.
+      - name: source_file_count
+        description: Nombre de fichiers source distincts non nuls observés pour le dépôt.
+      - name: report_count_basis
+        description: Précise que source_file_count est un indicateur fondé sur les fichiers source distincts.
   - name: fct_tank_measurements
     description: >
       Corrected tank measurements, using the depot/tank reference as the authoritative product source.
